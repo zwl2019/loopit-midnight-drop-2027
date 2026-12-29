@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MIDNIGHT DROP 2027</title>
+  <style>
+    :root {
+      --gold: #f6cf73;
+      --gold-bright: #fff0b8;
+      --gold-deep: #9f7120;
+      --obsidian: rgba(10, 12, 22, 0.88);
+      --cyan: #57f2ff;
+      --rose: #ff5d8f;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; height: 100dvh; overflow: hidden; -webkit-touch-callout: none;
+      background: #05060f;
+      font-family: "Cinzel", "Bodoni MT", "Didot", "Georgia", serif;
+      touch-action: none; overscroll-behavior: none;
+    }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+    /* Bespoke Art-Deco Gatsby Broadway Marquee HUD */
+    #hud {
+      position: fixed; inset: 0; pointer-events: none; z-index: 10;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: calc(env(safe-area-inset-top, 0px) + 8px) 10px calc(env(safe-area-inset-bottom, 0px) + 10px);
+    }
+    .deco-marquee {
+      display: flex; align-items: stretch; justify-content: space-between; gap: 8px;
+      background: linear-gradient(180deg, rgba(16,18,32,0.92), rgba(7,8,16,0.94));
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 0 1px rgba(246,207,115,0.22) inset, 0 10px 28px rgba(0,0,0,0.65), 0 0 22px rgba(246,207,115,0.18);
+      clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+      padding: 7px 12px;
+      pointer-events: auto;
+    }
+    .deco-col { display: flex; flex-direction: column; justify-content: center; }
+    .deco-label {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 9px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase;
+      color: rgba(246,207,115,0.75);
+    }
+    .deco-score {
+      font-size: 20px; font-weight: 900; letter-spacing: 0.8px; color: var(--gold-bright);
+      text-shadow: 0 0 12px rgba(246,207,115,0.55);
+      font-variant-numeric: tabular-nums;
+    }
+    .year-tiles {
+      display: flex; align-items: center; gap: 4px; align-self: center;
+    }
+    .yr-tile {
+      width: 26px; height: 34px; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(180deg, #1b2038, #0b0d19);
+      border: 1.5px solid rgba(246,207,115,0.42);
+      color: rgba(255,255,255,0.42);
+      font-size: 18px; font-weight: 900;
+      transition: transform 0.25s cubic-bezier(.2,1.4,.4,1), border-color 0.2s, color 0.2s, box-shadow 0.2s;
+    }
+    .yr-tile.lit {
+      color: #130d02;
+      background: linear-gradient(180deg, #fff3c4, #e7b243);
+      border-color: #fff8dc;
+      box-shadow: 0 0 14px rgba(246,207,115,0.85);
+      transform: translateY(-2px) scale(1.05);
+    }
+    .yr-tile.cyan-lit {
+      color: #03171d;
+      background: linear-gradient(180deg, #c9fbff, #44e5ff);
+      border-color: #ffffff;
+      box-shadow: 0 0 16px rgba(87,242,255,0.9);
+      transform: translateY(-2px) scale(1.08);
+    }
+    .right-cluster { display: flex; align-items: center; gap: 8px; }
+    .clock-box { text-align: right; }
+    .clock-val {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 15px; font-weight: 900; color: var(--cyan);
+      text-shadow: 0 0 10px rgba(87,242,255,0.65);
+    }
+    .tower-tier {
+      font-family: system-ui, sans-serif; font-size: 9px; font-weight: 800;
+      letter-spacing: 1.2px; color: var(--gold); text-transform: uppercase;
+    }
+    .icon-btn {
+      width: 44px; height: 44px; min-width: 44px; min-height: 44px;
+      background: rgba(246,207,115,0.12); border: 1.5px solid var(--gold);
+      color: var(--gold-bright); font-size: 18px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px);
+    }
+    .icon-btn:active { transform: scale(0.93); }
+
+    /* Sub-banner progress bar for 3-Stage Skyscraper Climb */
+    .stage-strip {
+      margin-top: 6px; align-self: center;
+      display: flex; align-items: center; gap: 8px;
+      padding: 4px 14px;
+      background: rgba(8, 10, 20, 0.82);
+      border: 1px solid rgba(246,207,115,0.4);
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #f7e6bc;
+    }
+    .pip-dot {
+      width: 8px; height: 8px; transform: rotate(45deg);
+      border: 1px solid var(--gold); background: transparent;
+    }
+    .pip-dot.on { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+
+    /* Non-blocking floating first-touch prompt (360px Safe) */
+    #coach {
+      position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 92px);
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, rgba(16,19,36,0.92), rgba(8,10,20,0.95));
+      border: 1.5px solid var(--gold);
+      padding: 8px 14px; text-align: center;
+      color: var(--gold-bright);
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 11.5px; font-weight: 800; letter-spacing: 0.6px; line-height: 1.35;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.65), 0 0 18px rgba(246,207,115,0.28);
+      pointer-events: none; transition: opacity 0.3s ease, transform 0.3s ease;
+      width: max-content; max-width: 92vw; z-index: 12;
+    }
+    #coach.hide { opacity: 0; transform: translateX(-50%) translateY(12px); }
+
+    /* Callout toast */
+    #callout {
+      position: fixed; left: 50%; top: 24%; transform: translate(-50%, -50%) scale(0.85);
+      pointer-events: none; z-index: 15; opacity: 0;
+      padding: 8px 16px; width: max-content; max-width: 90vw;
+      background: linear-gradient(180deg, rgba(25,18,6,0.92), rgba(12,9,4,0.94));
+      border: 2px solid var(--gold-bright);
+      color: var(--gold-bright); font-size: 16px; font-weight: 900; letter-spacing: 1.2px;
+      text-transform: uppercase; text-align: center;
+      box-shadow: 0 0 28px rgba(246,207,115,0.65);
+      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(.2,1.4,.4,1);
+    }
+    #callout.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+    /* Bottom Art-Deco Flipper Paddle Triggers */
+    .paddle-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 14px;
+      pointer-events: auto;
+    }
+    .flip-pad {
+      flex: 1; min-height: 58px;
+      background: linear-gradient(180deg, rgba(246,207,115,0.22), rgba(159,113,32,0.18));
+      border: 1.8px solid rgba(246,207,115,0.75);
+      color: var(--gold-bright);
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.55);
+      cursor: pointer;
+    }
+    .flip-pad.pressed {
+      background: linear-gradient(180deg, rgba(255,240,184,0.65), rgba(246,207,115,0.42));
+      color: #161004; transform: translateY(-2px);
+      box-shadow: 0 0 22px rgba(246,207,115,0.75);
+    }
+
+    /* Gatsby 2027 Midnight Fortune Card Modal */
+    #modal {
+      position: fixed; inset: 0; z-index: 30;
+      background: radial-gradient(circle at center, rgba(16,20,42,0.82), rgba(4,5,12,0.95));
+      display: none; align-items: center; justify-content: center;
+      padding: 20px;
+    }
+    #modal.open { display: flex; }
+    .fortune-card {
+      width: 100%; max-width: 356px;
+      background: linear-gradient(180deg, #121528 0%, #090b16 100%);
+      border: 2.5px solid var(--gold);
+      box-shadow: 0 0 0 4px rgba(246,207,115,0.16), 0 24px 60px rgba(0,0,0,0.85), 0 0 45px rgba(246,207,115,0.35);
+      padding: 24px 20px 20px; text-align: center; color: #fff;
+      clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+    }
+    .fc-kicker {
+      font-family: system-ui, sans-serif; font-size: 11px; font-weight: 800;
+      letter-spacing: 3px; color: var(--cyan); text-transform: uppercase;
+    }
+    .fc-title {
+      margin: 8px 0 4px; font-size: 28px; font-weight: 900; letter-spacing: 1.5px;
+      color: var(--gold-bright); text-shadow: 0 0 18px rgba(246,207,115,0.6);
+    }
+    .fc-fortune {
+      margin: 8px 0 16px; padding: 10px 12px;
+      background: rgba(246,207,115,0.09); border: 1px solid rgba(246,207,115,0.35);
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13px; line-height: 1.45; color: #f7ebd2;
+    }
+    .fc-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px;
+      font-family: system-ui, sans-serif;
+    }
+    .fc-stat {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(246,207,115,0.25);
+      padding: 8px 4px;
+    }
+    .fc-stat b { display: block; font-size: 17px; color: var(--gold-bright); }
+    .fc-stat span { font-size: 10px; letter-spacing: 1px; color: rgba(255,255,255,0.65); text-transform: uppercase; }
+    .nudge-pad {
+      flex: 0 0 78px; min-height: 58px;
+      background: linear-gradient(180deg, rgba(87,242,255,0.22), rgba(24,88,110,0.28));
+      border: 1.8px solid var(--cyan); color: #d8fcff;
+      font-family: system-ui, sans-serif; font-size: 11px; font-weight: 900;
+      letter-spacing: 1px; text-transform: uppercase; cursor: pointer;
+      clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+    }
+    .nudge-pad.cool { opacity: 0.42; }
+    .fc-btn-row { display: flex; gap: 8px; }
+    #shareBtn {
+      flex: 0 0 35%; min-height: 52px; cursor: pointer;
+      background: rgba(87,242,255,0.14); border: 1.5px solid var(--cyan);
+      color: var(--cyan); font-family: system-ui, sans-serif;
+      font-size: 13px; font-weight: 900; letter-spacing: 1px;
+      clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+    }
+    #againBtn {
+      flex: 1; min-height: 52px; cursor: pointer;
+      background: linear-gradient(180deg, #fff1be, #dfa738);
+      border: none; color: #191102;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 15px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase;
+      box-shadow: 0 8px 24px rgba(246,207,115,0.45);
+      clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+    }
+    #againBtn:active { transform: scale(0.97); }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+
+  <div id="hud">
+    <div>
+      <div class="deco-marquee">
+        <div class="deco-col">
+          <span class="deco-label" id="bestLabel">Gatsby Score</span>
+          <span class="deco-score" id="scoreVal">0</span>
+        </div>
+
+        <div class="year-tiles" id="yearTiles">
+          <div class="yr-tile" id="yt0">2</div>
+          <div class="yr-tile" id="yt1">0</div>
+          <div class="yr-tile" id="yt2">2</div>
+          <div class="yr-tile" id="yt3">6</div>
+        </div>
+
+        <div class="right-cluster">
+          <div class="clock-box">
+            <div class="clock-val" id="clockVal">23:58:30</div>
+            <div class="tower-tier" id="tierLabel">FLOOR 1 • LOBBY</div>
+          </div>
+          <button class="icon-btn" id="muteBtn" aria-label="Toggle Sound">&#128266;</button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:center;">
+        <div class="stage-strip">
+          <div class="pip-dot on" id="pip1"></div>
+          <div class="pip-dot" id="pip2"></div>
+          <div class="pip-dot" id="pip3"></div>
+          <span id="goalText">LIGHT 2-0-2-7 TO UNLOCK PENTHOUSE MULTIBALL</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="paddle-bar">
+      <button class="flip-pad" id="leftPad">&#9664; LEFT</button>
+      <button class="nudge-pad" id="nudgeBtn">&#9889; NUDGE</button>
+      <button class="flip-pad" id="rightPad">RIGHT &#9654;</button>
+    </div>
+  </div>
+
+  <div id="coach">TAP LEFT / RIGHT TO FLIP &bull; USE NUDGE TO SAVE BALLS!</div>
+  <div id="callout">2027 MULTIBALL!</div>
+
+  <div id="modal">
+    <div class="fortune-card">
+      <div class="fc-kicker" id="fcKicker">HAPPY NEW YEAR 2027</div>
+      <div class="fc-title" id="fcTitle">SKYLINE JACKPOT!</div>
+      <div class="fc-fortune" id="fcFortune">
+        Your crystal sphere lit the entire midnight skyline! 2027 brings bold momentum, golden breakthroughs, and unforgettable nights.
+      </div>
+      <div class="fc-stats">
+        <div class="fc-stat"><b id="stScore">0</b><span>Points</span></div>
+        <div class="fc-stat"><b id="st2027">0</b><span>2027 Drops</span></div>
+        <div class="fc-stat"><b id="stCombo">x1</b><span>Peak Mult</span></div>
+      </div>
+      <div class="fc-btn-row">
+        <button id="shareBtn">SHARE</button>
+        <button id="againBtn">PLAY AGAIN</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+
+const safeLSGet = (k, d = '') => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
+const safeLSSet = (k, v) => { try { localStorage.setItem(k, String(v)); } catch {} };
+const safeVibrate = (p) => { if (interacted) try { navigator.vibrate?.(p); } catch {} };
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+
+    // --- DOM Elements ---
+    const canvas = document.getElementById('stage');
+    const scoreEl = document.getElementById('scoreVal');
+    const clockEl = document.getElementById('clockVal');
+    const tierEl = document.getElementById('tierLabel');
+    const goalEl = document.getElementById('goalText');
+    const coachEl = document.getElementById('coach');
+    const calloutEl = document.getElementById('callout');
+    const muteBtn = document.getElementById('muteBtn');
+    const leftPad = document.getElementById('leftPad');
+    const rightPad = document.getElementById('rightPad');
+    const modalEl = document.getElementById('modal');
+    const againBtn = document.getElementById('againBtn');
+    const ytEls = [
+      document.getElementById('yt0'),
+      document.getElementById('yt1'),
+      document.getElementById('yt2'),
+      document.getElementById('yt3')
+    ];
+    const pipEls = [
+      document.getElementById('pip1'),
+      document.getElementById('pip2'),
+      document.getElementById('pip3')
+    ];
+
+    // --- WebAudio Jazz-Chime & Pinball Solenoid Synthesizer ---
+    let audioCtx = null;
+    let muted = false;
+    function ensureAudio() {
+      if (muted) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+    function playTone(freq, dur = 0.12, type = 'triangle', gainVal = 0.14, slideTo = null) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+      g.gain.setValueAtTime(gainVal, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur);
+    }
+    function sfxFlipper(up) {
+      playTone(up ? 190 : 120, 0.065, 'sawtooth', 0.11, up ? 420 : 85);
+    }
+    function sfxBumper(idx) {
+      const notes = [523.25, 659.25, 783.99, 987.77, 1046.5];
+      playTone(notes[idx % notes.length], 0.16, 'sine', 0.18, notes[idx % notes.length] * 1.04);
+      playTone(notes[idx % notes.length] * 2, 0.09, 'triangle', 0.08);
+    }
+    function sfxTarget(allLit) {
+      if (allLit) {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((n, i) => {
+          setTimeout(() => playTone(n, 0.24, 'triangle', 0.16), i * 55);
+        });
+      } else {
+        playTone(698.46, 0.14, 'triangle', 0.15, 880);
+      }
+    }
+    function sfxSteamRewind() {
+      playTone(240, 0.28, 'sine', 0.12, 920);
+    }
+
+    muteBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      muted = !muted;
+      muteBtn.innerHTML = muted ? '&#128263;' : '&#128266;';
+      if (!muted) ensureAudio();
+    });
+
+    // --- Procedural 512px Art-Deco Playfield & Skyline Textures ---
+    function makeArtDecoPlayfieldTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 1024;
+      const ctx = c.getContext('2d');
+
+      const bg = ctx.createLinearGradient(0, 0, 0, 1024);
+      bg.addColorStop(0, '#090c1c');
+      bg.addColorStop(0.5, '#0e1328');
+      bg.addColorStop(1, '#070914');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 512, 1024);
+
+      // Subtle dark marble veins
+      ctx.strokeStyle = 'rgba(255, 225, 150, 0.05)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 24; i++) {
+        ctx.beginPath();
+        ctx.moveTo(0, i * 46);
+        ctx.bezierCurveTo(170, i * 46 - 25, 340, i * 46 + 30, 512, i * 46 - 10);
+        ctx.stroke();
+      }
+
+      // Gatsby gold geometric chevrons & sunburst inlays
+      ctx.strokeStyle = 'rgba(246, 207, 115, 0.34)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(18, 18, 476, 988);
+      ctx.strokeStyle = 'rgba(246, 207, 115, 0.18)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(28, 28, 456, 968);
+
+      // Sunburst fan at top & center
+      for (const cy of [180, 540, 880]) {
+        for (let a = -Math.PI; a <= 0; a += Math.PI / 12) {
+          ctx.beginPath();
+          ctx.moveTo(256, cy);
+          ctx.lineTo(256 + Math.cos(a) * 220, cy + Math.sin(a) * 220);
+          ctx.strokeStyle = 'rgba(246, 207, 115, 0.14)';
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.arc(256, cy, 110, Math.PI, 0);
+        ctx.strokeStyle = 'rgba(87, 242, 255, 0.22)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      // Repeating Art-Deco diamond lattice
+      ctx.strokeStyle = 'rgba(246, 207, 115, 0.16)';
+      ctx.lineWidth = 2;
+      for (let y = 120; y < 920; y += 110) {
+        ctx.beginPath();
+        ctx.moveTo(256, y - 42);
+        ctx.lineTo(390, y);
+        ctx.lineTo(256, y + 42);
+        ctx.lineTo(122, y);
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      // Center emblem "2027"
+      ctx.save();
+      ctx.fillStyle = 'rgba(246, 207, 115, 0.20)';
+      ctx.font = 'bold 62px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('2027', 256, 610);
+      ctx.font = 'bold 18px sans-serif';
+      ctx.fillStyle = 'rgba(87, 242, 255, 0.28)';
+      ctx.fillText('MIDNIGHT GALA TOWER', 256, 638);
+      ctx.restore();
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function makeSkylineTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0, 0, 0, 512);
+      g.addColorStop(0, '#040613');
+      g.addColorStop(0.55, '#0b1433');
+      g.addColorStop(1, '#1a1738');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Stars
+      for (let i = 0; i < 90; i++) {
+        ctx.fillStyle = i % 3 === 0 ? '#fff3c4' : '#bfefff';
+        const r = (i % 3 === 0) ? 1.6 : 1.0;
+        ctx.beginPath();
+        ctx.arc((i * 73) % 512, (i * 41) % 270, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Lit Art-Deco Skyscrapers
+      const blds = [
+        [10, 210, 58], [72, 165, 64], [142, 230, 50], [198, 125, 76],
+        [280, 185, 62], [348, 150, 70], [424, 205, 78]
+      ];
+      blds.forEach(([bx, topY, bw], idx) => {
+        ctx.fillStyle = '#070a18';
+        ctx.fillRect(bx, topY, bw, 512 - topY);
+        // Stepped crown spire
+        ctx.fillRect(bx + bw * 0.2, topY - 22, bw * 0.6, 22);
+        ctx.fillStyle = '#f6cf73';
+        ctx.fillRect(bx + bw * 0.47, topY - 46, 3, 24);
+        //Lit golden & cyan apartment windows
+        for (let wy = topY + 10; wy < 495; wy += 12) {
+          for (let wx = bx + 6; wx < bx + bw - 8; wx += 10) {
+            const seed = (wx * 17 + wy * 31 + idx * 7) % 11;
+            if (seed < 6) {
+              ctx.fillStyle = seed === 0 ? '#67f3ff' : (seed < 4 ? '#ffd984' : '#ffae52');
+              ctx.fillRect(wx, wy, 5, 7);
+            }
+          }
+        }
+      });
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function makeGlowSpriteTexture() {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
+      g.addColorStop(0, 'rgba(255,255,255,1)');
+      g.addColorStop(0.25, 'rgba(255,232,165,0.85)');
+      g.addColorStop(0.6, 'rgba(246,185,75,0.25)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+      return new THREE.CanvasTexture(c);
+    }
+
+    // --- Three.js Scene, PBR Environment & HDR Bloom Pipeline ---
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#050713');
+    scene.fog = new THREE.FogExp2('#060919', 0.018);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const roomEnv = new RoomEnvironment();
+    scene.environment = pmrem.fromScene(roomEnv, 0.04).texture;
+
+    const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 120);
+    camera.position.set(0, -10.5, 21.5);
+    camera.lookAt(0, -1.2, 0);
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      0.72, // strength
+      0.45, // radius
+      0.72  // threshold
+    );
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+    let useBloom = true;
+
+    // --- Lighting ---
+    const ambLight = new THREE.AmbientLight('#8ca4ff', 0.55);
+    scene.add(ambLight);
+
+    const keyLight = new THREE.DirectionalLight('#fff0cc', 2.1);
+    keyLight.position.set(6, -8, 18);
+    scene.add(keyLight);
+
+    const cyanRim = new THREE.PointLight('#44eeff', 14, 24, 1.6);
+    cyanRim.position.set(-5.5, 4.5, 4.5);
+    scene.add(cyanRim);
+
+    const goldRim = new THREE.PointLight('#ffbe44', 18, 26, 1.5);
+    goldRim.position.set(5.5, 2.0, 5.0);
+    scene.add(goldRim);
+
+    // --- Playfield Dimensions (X in [-5.2, 5.2], Y in [-9.4, 9.4]) ---
+    const TABLE_W = 10.4;
+    const TABLE_H = 18.8;
+    const HALF_W = TABLE_W * 0.5;
+    const HALF_H = TABLE_H * 0.5;
+
+    const boardGroup = new THREE.Group();
+    scene.add(boardGroup);
+
+    // Distant Times Square Skyline Backdrop
+    const skyBackdrop = new THREE.Mesh(
+      new THREE.PlaneGeometry(34, 30),
+      new THREE.MeshBasicMaterial({ map: makeSkylineTexture() })
+    );
+    skyBackdrop.position.set(0, 5.5, -7.5);
+    scene.add(skyBackdrop);
+
+    // Playfield Base Slab
+    const playfieldMat = new THREE.MeshStandardMaterial({
+      map: makeArtDecoPlayfieldTexture(),
+      roughness: 0.24,
+      metalness: 0.35
+    });
+    const playfieldMesh = new THREE.Mesh(new THREE.BoxGeometry(TABLE_W, TABLE_H, 0.5), playfieldMat);
+    playfieldMesh.position.set(0, 0, -0.3);
+    boardGroup.add(playfieldMesh);
+
+    // Shared Luxury Materials
+    const brushedGoldMat = new THREE.MeshStandardMaterial({
+      color: '#f5c862', metalness: 0.88, roughness: 0.18
+    });
+    const darkBronzeMat = new THREE.MeshStandardMaterial({
+      color: '#2c2216', metalness: 0.75, roughness: 0.32
+    });
+    const neonGoldMat = new THREE.MeshStandardMaterial({
+      color: '#ffe89e', emissive: '#ffaa22', emissiveIntensity: 1.45, roughness: 0.2
+    });
+    const neonCyanMat = new THREE.MeshStandardMaterial({
+      color: '#a8fbff', emissive: '#1ee8ff', emissiveIntensity: 1.55, roughness: 0.15
+    });
+    const neonRoseMat = new THREE.MeshStandardMaterial({
+      color: '#ffc2d9', emissive: '#ff3877', emissiveIntensity: 1.35, roughness: 0.2
+    });
+
+    // Bevelled Art-Deco Side & Top Cabinet Rails
+    const leftRail = new THREE.Mesh(new RoundedBoxGeometry(0.55, TABLE_H + 0.6, 1.05, 4, 0.12), brushedGoldMat);
+    leftRail.position.set(-HALF_W - 0.25, 0, 0.25);
+    boardGroup.add(leftRail);
+
+    const rightRail = new THREE.Mesh(new RoundedBoxGeometry(0.55, TABLE_H + 0.6, 1.05, 4, 0.12), brushedGoldMat);
+    rightRail.position.set(HALF_W + 0.25, 0, 0.25);
+    boardGroup.add(rightRail);
+
+    // Curved Top Arch Tube
+    const archPts = [];
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24;
+      const ang = Math.PI * (1 - t);
+      archPts.push(new THREE.Vector3(Math.cos(ang) * HALF_W, HALF_H - 1.6 + Math.sin(ang) * 1.9, 0.38));
+    }
+    const topArchGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(archPts), 36, 0.28, 12, false);
+    boardGroup.add(new THREE.Mesh(topArchGeo, brushedGoldMat));
+
+    // Golden Steam Rewind Tube along Right Side (Visualizing the 0.35s zero-drain relaunch!)
+    const steamCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(2.8, -9.2, 0.2),
+      new THREE.Vector3(4.85, -7.8, 0.55),
+      new THREE.Vector3(4.95, 0.0, 0.75),
+      new THREE.Vector3(4.75, 6.8, 0.65),
+      new THREE.Vector3(3.2, 8.2, 0.38)
+    ]);
+    const steamTubeMat = new THREE.MeshPhysicalMaterial({
+      color: '#fff2c6', emissive: '#ffaa2b', emissiveIntensity: 0.35,
+      metalness: 0.15, roughness: 0.12, transmission: 0.65, transparent: true, opacity: 0.78
+    });
+    const steamTube = new THREE.Mesh(new THREE.TubeGeometry(steamCurve, 44, 0.32, 12, false), steamTubeMat);
+    boardGroup.add(steamTube);
+
+    // Decorative Glowing Left Spiral Wire Ramp
+    const leftSpiralCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-4.5, -1.2, 0.35),
+      new THREE.Vector3(-4.7, 3.2, 0.85),
+      new THREE.Vector3(-3.3, 6.9, 0.95),
+      new THREE.Vector3(-0.8, 7.9, 0.45)
+    ]);
+    const leftSpiralMesh = new THREE.Mesh(
+      new THREE.TubeGeometry(leftSpiralCurve, 32, 0.13, 10, false),
+      neonCyanMat
+    );
+    boardGroup.add(leftSpiralMesh);
+
+    // Slingshot Guide Walls near Bottom Flippers
+    const wallSegments = [
+      { ax: -5.1, ay: -4.2, bx: -2.45, by: -7.15 },
+      { ax: 5.1,  ay: -4.2, bx: 2.45,  by: -7.15 },
+      { ax: -4.1, ay: -2.6, bx: -2.75, by: -5.3, slingshot: true },
+      { ax: 4.1,  ay: -2.6, bx: 2.75,  by: -5.3, slingshot: true }
+    ];
+    wallSegments.forEach((seg) => {
+      const dx = seg.bx - seg.ax;
+      const dy = seg.by - seg.ay;
+      const len = Math.hypot(dx, dy);
+      const midX = (seg.ax + seg.bx) * 0.5;
+      const midY = (seg.ay + seg.by) * 0.5;
+      const m = new THREE.Mesh(
+        new RoundedBoxGeometry(len, 0.32, 0.72, 3, 0.08),
+        seg.slingshot ? neonRoseMat : brushedGoldMat
+      );
+      m.position.set(midX, midY, 0.32);
+      m.rotation.z = Math.atan2(dy, dx);
+      boardGroup.add(m);
+      seg.mesh = m;
+    });
+
+    // --- Ornate Clockwork Gears (Decorative + Spinning Midfield Centerpiece) ---
+    const gears = [];
+    function createClockGear(x, y, radius, teeth, mat, speed) {
+      const g = new THREE.Group();
+      g.position.set(x, y, -0.02);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(radius, radius * 0.12, 10, 32), mat);
+      g.add(rim);
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.28, radius * 0.28, 0.14, 16), mat);
+      hub.rotation.x = Math.PI * 0.5;
+      g.add(hub);
+      for (let i = 0; i < 4; i++) {
+        const spoke = new THREE.Mesh(new THREE.BoxGeometry(radius * 1.85, radius * 0.1, 0.08), mat);
+        spoke.rotation.z = (i * Math.PI) / 4;
+        g.add(spoke);
+      }
+      for (let i = 0; i < teeth; i++) {
+        const ang = (i / teeth) * Math.PI * 2;
+        const tooth = new THREE.Mesh(new THREE.BoxGeometry(radius * 0.18, radius * 0.24, 0.1), mat);
+        tooth.position.set(Math.cos(ang) * (radius * 1.08), Math.sin(ang) * (radius * 1.08), 0);
+        tooth.rotation.z = ang + Math.PI * 0.5;
+        g.add(tooth);
+      }
+      boardGroup.add(g);
+      gears.push({ group: g, speed });
+    }
+    createClockGear(0, 1.3, 1.95, 16, brushedGoldMat, 0.45);
+    createClockGear(-2.6, -0.4, 1.15, 12, darkBronzeMat, -0.75);
+    createClockGear(2.6, -0.4, 1.15, 12, darkBronzeMat, -0.75);
+
+    // --- 2027 Rooftop Crystal Drop Sphere at Crown of Playfield ---
+    const crownBallGroup = new THREE.Group();
+    crownBallGroup.position.set(0, 7.25, 0.75);
+    const crownCore = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(0.92, 1),
+      new THREE.MeshPhysicalMaterial({
+        color: '#ffffff', emissive: '#3cd8ff', emissiveIntensity: 0.7,
+        metalness: 0.2, roughness: 0.08, clearcoat: 1.0
+      })
+    );
+    const crownHalo = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.07, 10, 32), neonGoldMat);
+    crownBallGroup.add(crownCore, crownHalo);
+    boardGroup.add(crownBallGroup);
+
+    // --- LatheGeometry Sparkling Champagne-Cork Pop Bumpers ---
+    const corkProfile = [
+      new THREE.Vector2(0.0, 0.0),
+      new THREE.Vector2(0.56, 0.0),
+      new THREE.Vector2(0.52, 0.35),
+      new THREE.Vector2(0.68, 0.55),
+      new THREE.Vector2(0.64, 0.82),
+      new THREE.Vector2(0.42, 0.95),
+      new THREE.Vector2(0.0, 0.98)
+    ];
+    const corkGeo = new THREE.LatheGeometry(corkProfile, 20);
+    corkGeo.rotateX(Math.PI * 0.5);
+
+    const bumperDefs = [
+      { x: -2.05, y: 4.15, r: 0.74, basePts: 150, color: '#ffbf47' },
+      { x: 2.05,  y: 4.15, r: 0.74, basePts: 150, color: '#47ecff' },
+      { x: 0.0,   y: 2.45, r: 0.82, basePts: 220, color: '#ff5992' },
+      { x: -1.75, y: 0.45, r: 0.66, basePts: 120, color: '#47ecff' },
+      { x: 1.75,  y: 0.45, r: 0.66, basePts: 120, color: '#ffbf47' }
+    ];
+    const bumpers = bumperDefs.map((b) => {
+      const grp = new THREE.Group();
+      grp.position.set(b.x, b.y, 0.05);
+      const capMat = new THREE.MeshStandardMaterial({
+        color: b.color, emissive: b.color, emissiveIntensity: 0.85,
+        metalness: 0.55, roughness: 0.2
+      });
+      const body = new THREE.Mesh(corkGeo, capMat);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(b.r * 1.02, 0.07, 10, 28), brushedGoldMat);
+      ring.position.z = 0.22;
+      grp.add(body, ring);
+      boardGroup.add(grp);
+      return { ...b, grp, capMat, pulse: 0 };
+    });
+
+    // --- 4 Neon Drop Targets: [2] [0] [2] [6 -> 7] ---
+    function makeTargetLabelTexture(ch, lit, isSeven) {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = lit ? (isSeven ? '#3bf0ff' : '#ffd257') : '#171c34';
+      ctx.fillRect(0, 0, 128, 128);
+      ctx.strokeStyle = '#fff5cf';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(6, 6, 116, 116);
+      ctx.fillStyle = lit ? '#11131d' : '#f6cf73';
+      ctx.font = '900 82px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(ch, 64, 68);
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+
+    const targetPositions = [-2.85, -0.95, 0.95, 2.85];
+    const baseChars = ['2', '0', '2', '6'];
+    const targets = targetPositions.map((tx, idx) => {
+      const mat = new THREE.MeshStandardMaterial({
+        map: makeTargetLabelTexture(baseChars[idx], false, false),
+        emissive: '#f6cf73',
+        emissiveIntensity: 0.25,
+        roughness: 0.2
+      });
+      const mesh = new THREE.Mesh(new RoundedBoxGeometry(1.18, 0.42, 0.88, 3, 0.08), mat);
+      mesh.position.set(tx, 5.65, 0.44);
+      boardGroup.add(mesh);
+      return { x: tx, y: 5.65, r: 0.72, idx, lit: false, mesh, mat };
+    });
+
+    // --- Articulated Brass & Neon Flippers ---
+    function createFlipper(isRight) {
+      const pivot = new THREE.Group();
+      const px = isRight ? 2.35 : -2.35;
+      const py = -7.25;
+      pivot.position.set(px, py, 0.38);
+
+      const dir = isRight ? -1 : 1;
+      const armLen = 1.98;
+      const armGeo = new RoundedBoxGeometry(armLen, 0.38, 0.62, 4, 0.14);
+      const arm = new THREE.Mesh(armGeo, brushedGoldMat);
+      arm.position.set(dir * (armLen * 0.46), 0, 0);
+
+      const neonStrip = new THREE.Mesh(
+        new THREE.BoxGeometry(armLen * 0.78, 0.12, 0.66),
+        isRight ? neonCyanMat : neonGoldMat
+      );
+      neonStrip.position.set(dir * (armLen * 0.46), 0, 0.02);
+
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.68, 18), brushedGoldMat);
+      hub.rotation.x = Math.PI * 0.5;
+
+      pivot.add(arm, neonStrip, hub);
+      boardGroup.add(pivot);
+
+      const restAngle = isRight ? 0.46 : -0.46;     // Sloped down toward center
+      const activeAngle = isRight ? -0.52 : 0.52;  // Snapped upward
+      pivot.rotation.z = restAngle;
+
+      return {
+        isRight, px, py, len: armLen,
+        restAngle, activeAngle,
+        angle: restAngle, prevAngle: restAngle,
+        pressed: false, pivot
+      };
+    }
+    const leftFlipper = createFlipper(false);
+    const rightFlipper = createFlipper(true);
+
+    // --- Faceted Crystal Balls + Starlight Ribbon Trails ---
+    const glowTex = makeGlowSpriteTexture();
+    const ballGeo = new THREE.IcosahedronGeometry(0.36, 1);
+    const ballMat = new THREE.MeshPhysicalMaterial({
+      color: '#ffffff', emissive: '#ffe49e', emissiveIntensity: 0.55,
+      metalness: 0.25, roughness: 0.05, clearcoat: 1.0
+    });
+
+    const balls = [];
+    function spawnBall(x = 3.1, y = 7.9, vx = -2.8, vy = -1.5) {
+      const mesh = new THREE.Mesh(ballGeo, ballMat);
+      mesh.position.set(x, y, 0.38);
+
+      const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: glowTex, color: '#ffe596', blending: THREE.AdditiveBlending, transparent: true, opacity: 0.85
+      }));
+      halo.scale.set(1.55, 1.55, 1);
+      mesh.add(halo);
+      boardGroup.add(mesh);
+
+      const trail = [];
+      for (let i = 0; i < 8; i++) {
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: glowTex, color: i % 2 === 0 ? '#ffd86b' : '#57f2ff',
+          blending: THREE.AdditiveBlending, transparent: true, opacity: 0.45 * (1 - i / 8)
+        }));
+        const sc = 0.72 * (1 - i / 9);
+        sp.scale.set(sc, sc, 1);
+        sp.position.set(x, y, 0.32);
+        boardGroup.add(sp);
+        trail.push(sp);
+      }
+
+      const b = { x, y, vx, vy, r: 0.36, mesh, trail, rewindT: 0 };
+      balls.push(b);
+      return b;
+    }
+
+    // --- Skyline Fireworks & Playfield Spark Bursts ---
+    const particles = [];
+    function spawnBurst(x, y, z, count, colors, speedScale = 1, gravity = -9.5) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const elev = (Math.random() - 0.35) * 2.2;
+        const spd = (2.2 + Math.random() * 5.2) * speedScale;
+        const col = colors[i % colors.length];
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: glowTex, color: col, blending: THREE.AdditiveBlending, transparent: true, opacity: 1
+        }));
+        const size = 0.38 + Math.random() * 0.48;
+        sp.scale.set(size, size, 1);
+        sp.position.set(x, y, z);
+        scene.add(sp);
+        particles.push({
+          sp,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd + Math.max(0, elev),
+          vz: (Math.random() - 0.5) * 2.0,
+          gravity,
+          life: 0,
+          maxLife: 0.55 + Math.random() * 0.55
+        });
+      }
+    }
+
+    function launchSkylineFirework() {
+      const fx = (Math.random() - 0.5) * 16;
+      const fy = 4.5 + Math.random() * 8.5;
+      const palettes = [
+        ['#fff2b2', '#f6bd41', '#ff8c2b'],
+        ['#b8fcff', '#3be8ff', '#ffd56b'],
+        ['#ffd1e6', '#ff4d8d', '#fff0b8']
+      ];
+      spawnBurst(fx, fy, -4.5, 26, palettes[Math.floor(Math.random() * palettes.length)], 1.35, -4.2);
+    }
+
+    // --- 3D World-Space Neon Score Popups ---
+    const worldPopups = [];
+    function spawnWorldScore(x, y, txt, hexCol = '#ffe89e') {
+      const cv = document.createElement('canvas'); cv.width = 256; cv.height = 72;
+      const cx = cv.getContext('2d');
+      cx.font = '900 38px Georgia, serif'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+      cx.lineWidth = 7; cx.strokeStyle = '#090b18'; cx.strokeText(txt, 128, 36);
+      cx.fillStyle = hexCol; cx.fillText(txt, 128, 36);
+      const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+      sp.position.set(x, y, 1.15); sp.scale.set(2.9, 0.82, 1);
+      boardGroup.add(sp);
+      worldPopups.push({ sp, tex, life: 0.82 });
+    }
+
+    // --- Game State (3-Stage Skyscraper Climb + Midnight Countdown + Nudge Save) ---
+    const bestLabelEl = document.getElementById('bestLabel');
+    const nudgeBtn = document.getElementById('nudgeBtn');
+    const shareBtn = document.getElementById('shareBtn');
+    let bestScore = Number(safeLSGet('md2027_best') || 0);
+    if (bestScore > 0) bestLabelEl.textContent = `BEST ${bestScore.toLocaleString('en-US')}`;
+
+    let score = 0;
+    let drops2027 = 0;
+    let multiplier = 1;
+    let peakMultiplier = 1;
+    let towerFloor = 1;
+    let remainingSec = 90;
+    let matchOver = false;
+    let interacted = false;
+    let calloutTimer = 0;
+    let fireworkCooldown = 0;
+    let nudgeCd = 0;
+    let hitStop = 0;
+    let camShake = 0;
+
+    function showCallout(msg) {
+      calloutEl.textContent = msg;
+      calloutEl.classList.add('show');
+      calloutTimer = 1.45;
+    }
+
+    function syncHUD() {
+      scoreEl.textContent = Math.floor(score).toLocaleString('en-US');
+      const rem = Math.max(0, Math.ceil(remainingSec));
+      if (rem === 0) {
+        clockEl.textContent = '00:00:00';
+      } else {
+        const totalFrom58 = 120 - rem;
+        const min = totalFrom58 < 30 ? 58 : 59;
+        const sec = totalFrom58 < 30 ? (30 + totalFrom58) : (totalFrom58 - 30);
+        clockEl.textContent = `23:${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+      }
+
+      const tierNames = ['FLOOR 1 • LOBBY', 'FLOOR 2 • PENTHOUSE', 'ROOFTOP • 2027 GALA'];
+      tierEl.textContent = tierNames[Math.min(2, towerFloor - 1)];
+      pipEls.forEach((p, idx) => p.classList.toggle('on', idx < towerFloor));
+      nudgeBtn.classList.toggle('cool', nudgeCd > 0);
+    }
+
+    function resetTargets() {
+      targets.forEach((t, idx) => {
+        t.lit = false;
+        t.mat.map = makeTargetLabelTexture(baseChars[idx], false, false);
+        t.mat.emissiveIntensity = 0.25;
+        t.mat.needsUpdate = true;
+        ytEls[idx].textContent = baseChars[idx];
+        ytEls[idx].className = 'yr-tile';
+      });
+    }
+
+    function trigger2027Drop() {
+      drops2027++;
+      multiplier = Math.min(8, multiplier + 1);
+      peakMultiplier = Math.max(peakMultiplier, multiplier);
+      const bonus = 1500 * multiplier;
+      score += bonus;
+
+      ytEls[3].textContent = '7';
+      ytEls[3].className = 'yr-tile cyan-lit';
+      targets[3].mat.map = makeTargetLabelTexture('7', true, true);
+      targets[3].mat.needsUpdate = true;
+
+      hitStop = 0.05;
+      camShake = 0.42;
+      safeVibrate([20, 35, 20]);
+      sfxTarget(true);
+      launchSkylineFirework();
+      launchSkylineFirework();
+      spawnBurst(0, 6.8, 0.9, 30, ['#fff3b8', '#57f2ff', '#ff5d8f'], 1.2, -7.0);
+      spawnWorldScore(0, 6.2, `2027 +${bonus}!`, '#57f2ff');
+
+      if (towerFloor < 3) {
+        towerFloor++;
+        if (towerFloor === 2) {
+          showCallout('PENTHOUSE UNLOCKED • 2-BALL MULTIBALL!');
+          goalEl.textContent = 'LIGHT 2-0-2-7 AGAIN TO REACH ROOFTOP FINALE!';
+          if (balls.length < 2) spawnBall(-3.0, 7.8, 2.6, -1.2);
+        } else if (towerFloor === 3) {
+          showCallout('ROOFTOP FINALE • 3-BALL 2027 FEVER!');
+          goalEl.textContent = '2027 FEVER ACTIVE • EVERY HIT x' + multiplier + ' JACKPOT!';
+          while (balls.length < 3) spawnBall((Math.random() - 0.5) * 4, 7.9, (Math.random() - 0.5) * 5, -1.5);
+        }
+      } else {
+        showCallout(`2027 MEGA JACKPOT +${bonus}!`);
+        if (balls.length < 3) spawnBall(2.9, 7.8, -3.2, -1.4);
+      }
+
+      setTimeout(() => {
+        if (!matchOver) resetTargets();
+      }, 950);
+    }
+
+    function triggerTableNudge() {
+      if (matchOver || nudgeCd > 0) return;
+      onFirstInteract();
+      nudgeCd = 2.6;
+      camShake = 0.36;
+      safeVibrate(16);
+      playTone(145, 0.14, 'sawtooth', 0.2, 340);
+      for (const b of balls) {
+        if (b.rewindT <= 0) {
+          b.vy = Math.max(b.vy + 7.5, 9.2);
+          b.vx += (Math.random() - 0.5) * 5.0;
+        }
+      }
+      showCallout('⚡ CABINET NUDGE SAVE!');
+      syncHUD();
+    }
+    nudgeBtn.addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      triggerTableNudge();
+    });
+
+    // --- 3D Spinning Champagne Star-Spinner Gate in Upper-Left Loop! ---
+    const spinnerPivot = new THREE.Group();
+    spinnerPivot.position.set(-3.35, 2.35, 0.45);
+    const spinPlate = new THREE.Mesh(
+      new RoundedBoxGeometry(1.15, 0.12, 0.65, 2, 0.04),
+      neonCyanMat
+    );
+    const spinStar = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), neonGoldMat);
+    spinnerPivot.add(spinPlate, spinStar);
+    boardGroup.add(spinnerPivot);
+    const starSpinner = { x: -3.35, y: 2.35, r: 0.72, angVel: 0, tickAcc: 0, cd: 0 };
+
+    function startNewMatch() {
+      while (balls.length) {
+        const b = balls.pop();
+        boardGroup.remove(b.mesh);
+        b.trail.forEach(sp => boardGroup.remove(sp));
+      }
+      score = 0;
+      drops2027 = 0;
+      multiplier = 1;
+      peakMultiplier = 1;
+      towerFloor = 1;
+      remainingSec = 90;
+      nudgeCd = 0;
+      matchOver = false;
+      interacted = false;
+      coachEl.classList.remove('hide');
+      coachEl.textContent = 'TAP LEFT / RIGHT TO LAUNCH & FLIP • NUDGE SAVES BALLS!';
+      modalEl.classList.remove('open');
+      goalEl.textContent = 'LIGHT 2-0-2-7 TO UNLOCK PENTHOUSE MULTIBALL';
+      resetTargets();
+      // Ball waits poised in the glowing Golden Steam Plunger until player's first touch (AFK = 0 PTS)!
+      const b0 = spawnBall(4.82, 3.2, 0, 0);
+      b0.waitingPlunger = true;
+      b0.flipperTouched = false;
+      syncHUD();
+    }
+
+    function finishMatch() {
+      matchOver = true;
+      leftFlipper.pressed = false;
+      rightFlipper.pressed = false;
+      leftPad.classList.remove('pressed');
+      rightPad.classList.remove('pressed');
+
+      const finalPts = Math.floor(score);
+      if (finalPts > bestScore) {
+        bestScore = finalPts;
+        safeLSSet('md2027_best', String(bestScore));
+        bestLabelEl.textContent = `BEST ${bestScore.toLocaleString('en-US')}`;
+      }
+
+      for (let i = 0; i < 4; i++) launchSkylineFirework();
+      sfxTarget(true);
+
+      const fortunes = [
+        ['2027 SKYLINE LEGEND', 'Your crystal ball crowned the Midnight Tower! 2027 brings bold creative wins, radiant energy, and unstoppable momentum.'],
+        ['2027 GOLDEN VOYAGER', 'You flipped 2026 into dazzling 2027 fireworks! Expect bright new chapters, lucky timing, and joyful celebrations ahead.'],
+        ['2027 STARLIGHT SPARK', 'Midnight chimes welcome you into 2027! Hit all four 2-0-2-7 drop targets & spin the Star Gate for 3-Ball Rooftop Fever!']
+      ];
+      const pick = score >= 12000 ? fortunes[0] : (drops2027 >= 1 ? fortunes[1] : fortunes[2]);
+      document.getElementById('fcKicker').textContent = `WELCOME 2027 • BEST ${bestScore.toLocaleString('en-US')}`;
+      document.getElementById('fcTitle').textContent = pick[0];
+      document.getElementById('fcFortune').textContent = pick[1];
+      document.getElementById('stScore').textContent = finalPts.toLocaleString('en-US');
+      document.getElementById('st2027').textContent = String(drops2027);
+      document.getElementById('stCombo').textContent = 'x' + peakMultiplier;
+      modalEl.classList.add('open');
+    }
+
+    shareBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      ensureAudio();
+      const txt = `🥂 MIDNIGHT DROP 2027: Lit ${drops2027} Skyline Drops & scored ${Math.floor(score).toLocaleString('en-US')} PTS welcoming 2027!`;
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+      shareBtn.textContent = 'COPIED!';
+      playTone(523, 0.14, 'triangle', 0.18, 1046);
+      setTimeout(() => { shareBtn.textContent = 'SHARE'; }, 1600);
+    });
+
+    againBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      ensureAudio();
+      startNewMatch();
+    });
+
+    // --- Instant First-Touch Controls (Screen Halves + Paddle Buttons + Keyboard) ---
+    const activePointers = new Map();
+    function updateFlipperStates() {
+      let l = false, r = false;
+      for (const side of activePointers.values()) {
+        if (side === 'L') l = true;
+        if (side === 'R') r = true;
+      }
+      if (l !== leftFlipper.pressed) {
+        leftFlipper.pressed = l;
+        leftPad.classList.toggle('pressed', l);
+        sfxFlipper(l);
+      }
+      if (r !== rightFlipper.pressed) {
+        rightFlipper.pressed = r;
+        rightPad.classList.toggle('pressed', r);
+        sfxFlipper(r);
+      }
+    }
+
+    function onFirstInteract() {
+      ensureAudio();
+      if (!interacted) {
+        interacted = true;
+        coachEl.classList.add('hide');
+        // Launch opening ball from Golden Steam Plunger with +250 Skill-Launch Spark!
+        for (const b of balls) {
+          if (b.waitingPlunger) {
+            b.waitingPlunger = false;
+            b.rewindT = 0.22;
+            score += 250;
+            sfxSteamRewind();
+            showCallout('🚀 2027 PLUNGER LAUNCH +250!');
+          }
+        }
+      }
+    }
+
+    function bindSidePointer(el, forcedSide = null) {
+      el.addEventListener('pointerdown', (e) => {
+        if (matchOver) return;
+        onFirstInteract();
+        const side = forcedSide || (e.clientX < window.innerWidth * 0.5 ? 'L' : 'R');
+        activePointers.set(e.pointerId, side);
+        updateFlipperStates();
+      });
+    }
+    bindSidePointer(canvas, null);
+    bindSidePointer(leftPad, 'L');
+    bindSidePointer(rightPad, 'R');
+
+    function releasePointer(e) {
+      if (activePointers.has(e.pointerId)) {
+        activePointers.delete(e.pointerId);
+        updateFlipperStates();
+      }
+    }
+    window.addEventListener('pointerup', releasePointer);
+    window.addEventListener('pointercancel', releasePointer);
+
+    window.addEventListener('keydown', (e) => {
+      if (matchOver) return;
+      if (e.key === ' ') { triggerTableNudge(); return; }
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+        onFirstInteract(); activePointers.set('kbL', 'L'); updateFlipperStates();
+      }
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+        onFirstInteract(); activePointers.set('kbR', 'R'); updateFlipperStates();
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { activePointers.delete('kbL'); updateFlipperStates(); }
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { activePointers.delete('kbR'); updateFlipperStates(); }
+    });
+
+    // --- Precision Pinball Sub-Step Physics ---
+    function collideSegment(ball, ax, ay, bx, by, restitution = 0.72, extraKick = 0, angularVel = 0, pivotX = 0, pivotY = 0) {
+      const abx = bx - ax, aby = by - ay;
+      const abLenSq = abx * abx + aby * aby;
+      if (abLenSq < 1e-6) return false;
+      let t = ((ball.x - ax) * abx + (ball.y - ay) * aby) / abLenSq;
+      t = Math.max(0, Math.min(1, t));
+      const cx = ax + abx * t;
+      const cy = ay + aby * t;
+      let dx = ball.x - cx;
+      let dy = ball.y - cy;
+      let dist = Math.hypot(dx, dy);
+      const minDist = ball.r + 0.19;
+      if (dist < minDist) {
+        if (dist < 1e-4) { dx = 0; dy = 1; dist = 1; }
+        const nx = dx / dist;
+        const ny = dy / dist;
+        ball.x = cx + nx * minDist;
+        ball.y = cy + ny * minDist;
+
+        let surfVx = 0, surfVy = 0;
+        if (Math.abs(angularVel) > 0.01) {
+          const rx = cx - pivotX;
+          const ry = cy - pivotY;
+          surfVx = -angularVel * ry;
+          surfVy = angularVel * rx;
+        }
+        const rvx = ball.vx - surfVx;
+        const rvy = ball.vy - surfVy;
+        const relDot = rvx * nx + rvy * ny;
+        if (relDot < 0) {
+          const impulse = -(1 + restitution) * relDot + extraKick;
+          ball.vx += nx * impulse;
+          ball.vy += ny * impulse;
+          if (Math.abs(angularVel) > 2.5 && ny > 0.15) {
+            ball.vy = Math.max(ball.vy, 16.8);
+            ball.vx += (cx - pivotX) * 1.45;
+            safeVibrate(8);
+          }
+          return true;
+        }
+      }
+      return false;
+    }
+
+    let swingClock = 0, swingStep = 0;
+    const SWING_BASS = [130.8, 164.8, 196.0, 220.0, 196.0, 164.8, 146.8, 164.8];
+
+    function stepPhysics(dt, nowMs = 0) {
+      if (nudgeCd > 0) nudgeCd = Math.max(0, nudgeCd - dt);
+      if (starSpinner.cd > 0) starSpinner.cd -= dt;
+
+      // Classy Electro-Swing NYE Pulse (Active only after player launches!)
+      if (interacted) {
+        swingClock += dt;
+        const beatDur = towerFloor >= 3 ? 0.21 : 0.25;
+        if (swingClock >= beatDur) {
+          swingClock = 0;
+          playTone(SWING_BASS[swingStep % 8], 0.12, 'triangle', 0.065);
+          swingStep++;
+        }
+      }
+
+      if (starSpinner.angVel > 0.2) {
+        spinnerPivot.rotation.x += starSpinner.angVel * dt;
+        starSpinner.tickAcc += starSpinner.angVel * dt;
+        if (starSpinner.tickAcc >= 3.2) {
+          starSpinner.tickAcc = 0;
+          const gain = 90 * multiplier;
+          score += gain;
+          playTone(880 + Math.min(400, starSpinner.angVel * 12), 0.06, 'sine', 0.1);
+          spawnWorldScore(starSpinner.x, starSpinner.y + 0.55, `SPIN +${gain}!`, '#57f2ff');
+        }
+        starSpinner.angVel *= Math.pow(0.18, dt);
+      }
+
+      const SUBSTEPS = 4;
+      const subDt = dt / SUBSTEPS;
+
+      for (const fl of [leftFlipper, rightFlipper]) {
+        fl.prevAngle = fl.angle;
+        const target = fl.pressed ? fl.activeAngle : fl.restAngle;
+        const rate = fl.pressed ? 24.0 : 14.0;
+        fl.angle += (target - fl.angle) * Math.min(1, rate * dt);
+        fl.pivot.rotation.z = fl.angle;
+      }
+      const leftAngVel = (leftFlipper.angle - leftFlipper.prevAngle) / Math.max(dt, 0.001);
+      const rightAngVel = (rightFlipper.angle - rightFlipper.prevAngle) / Math.max(dt, 0.001);
+
+      for (let s = 0; s < SUBSTEPS; s++) {
+        for (const ball of balls) {
+          if (ball.waitingPlunger) {
+            const bob = Math.sin(nowMs * 0.008) * 0.25;
+            ball.x = 4.82; ball.y = 2.5 + bob;
+            ball.mesh.position.set(ball.x, ball.y, 0.65);
+            continue;
+          }
+          if (ball.rewindT > 0) {
+            ball.rewindT -= subDt;
+            const u = 1 - Math.max(0, ball.rewindT / 0.36);
+            const pt = steamCurve.getPointAt(Math.min(1, u));
+            ball.x = pt.x;
+            ball.y = pt.y;
+            ball.mesh.position.set(pt.x, pt.y, pt.z);
+            if (ball.rewindT <= 0) {
+              ball.x = 3.0; ball.y = 8.05;
+              ball.flipperTouched = false;
+              const skillBoost = (leftFlipper.pressed || rightFlipper.pressed) ? 1.45 : 1.0;
+              ball.vx = (-3.4 - Math.random() * 1.8) * skillBoost;
+              ball.vy = -1.2;
+              if (skillBoost > 1.2) {
+                score += 250 * multiplier;
+                spawnWorldScore(2.2, 7.6, `SKILL LAUNCH!`, '#fff0b8');
+              }
+            }
+            continue;
+          }
+
+          ball.vy -= 13.8 * subDt;
+          ball.x += ball.vx * subDt;
+          ball.y += ball.vy * subDt;
+
+          if (ball.x < -HALF_W + ball.r + 0.08) {
+            ball.x = -HALF_W + ball.r + 0.08;
+            ball.vx = Math.abs(ball.vx) * 0.78;
+          } else if (ball.x > HALF_W - ball.r - 0.08) {
+            ball.x = HALF_W - ball.r - 0.08;
+            ball.vx = -Math.abs(ball.vx) * 0.78;
+          }
+
+          if (ball.y > HALF_H - 1.6) {
+            const dy = ball.y - (HALF_H - 1.6);
+            const rad = Math.hypot(ball.x, dy * (HALF_W / 1.9));
+            if (rad > HALF_W - ball.r) {
+              const nx = -ball.x / Math.max(0.01, rad);
+              const ny = -dy / Math.max(0.01, rad);
+              ball.x += nx * (rad - (HALF_W - ball.r));
+              ball.y += ny * (rad - (HALF_W - ball.r)) * 0.55;
+              const dot = ball.vx * nx + ball.vy * ny;
+              if (dot < 0) {
+                ball.vx -= 1.75 * dot * nx;
+                ball.vy -= 1.75 * dot * ny;
+              }
+            }
+          }
+
+          for (const seg of wallSegments) {
+            const hit = collideSegment(ball, seg.ax, seg.ay, seg.bx, seg.by, seg.slingshot ? 0.95 : 0.68, seg.slingshot ? 4.2 : 0);
+            if (hit && seg.slingshot) {
+              score += 65 * multiplier;
+              playTone(440, 0.08, 'triangle', 0.1, 660);
+            }
+          }
+
+          for (const [fl, angV] of [[leftFlipper, leftAngVel], [rightFlipper, rightAngVel]]) {
+            const dir = fl.isRight ? -1 : 1;
+            const tipX = fl.px + Math.cos(fl.angle) * fl.len * dir;
+            const tipY = fl.py + Math.sin(fl.angle) * fl.len * dir;
+            if (collideSegment(ball, fl.px, fl.py, tipX, tipY, 0.82, 0, angV, fl.px, fl.py)) {
+              ball.flipperTouched = true;
+            }
+          }
+
+          // Pass-Through Champagne Star-Spinner Gate!
+          if (starSpinner.cd <= 0 && Math.hypot(ball.x - starSpinner.x, ball.y - starSpinner.y) < starSpinner.r) {
+            starSpinner.cd = 0.28;
+            starSpinner.angVel = Math.min(34, starSpinner.angVel + Math.max(14, Math.hypot(ball.vx, ball.vy) * 1.4));
+            spawnBurst(starSpinner.x, starSpinner.y, 0.6, 8, ['#57f2ff', '#fff3b8'], 0.65, -4.0);
+          }
+
+          bumpers.forEach((bmp, bIdx) => {
+            const dx = ball.x - bmp.x;
+            const dy = ball.y - bmp.y;
+            const dist = Math.hypot(dx, dy);
+            const minD = ball.r + bmp.r;
+            if (dist < minD) {
+              const nx = dx / Math.max(0.001, dist);
+              const ny = dy / Math.max(0.001, dist);
+              ball.x = bmp.x + nx * minD;
+              ball.y = bmp.y + ny * minD;
+              const speed = Math.max(11.5, Math.hypot(ball.vx, ball.vy) * 1.08);
+              ball.vx = nx * speed;
+              ball.vy = ny * speed;
+              bmp.pulse = 1.0;
+              const gain = bmp.basePts * multiplier;
+              score += gain;
+              camShake = Math.max(camShake, 0.12);
+              sfxBumper(bIdx);
+              spawnBurst(bmp.x, bmp.y, 0.55, 8, [bmp.color, '#fff5c8'], 0.65, -4.0);
+              spawnWorldScore(bmp.x, bmp.y + 0.55, `+${gain}`, bmp.color);
+            }
+          });
+
+          for (const tgt of targets) {
+            const dx = ball.x - tgt.x;
+            const dy = ball.y - tgt.y;
+            if (Math.abs(dx) < 0.72 + ball.r && Math.abs(dy) < 0.34 + ball.r) {
+              ball.vy = -Math.abs(ball.vy) * 0.85 - 2.5;
+              ball.y = tgt.y - (0.34 + ball.r + 0.02);
+              if (!tgt.lit) {
+                tgt.lit = true;
+                const ch = tgt.idx === 3 ? '7' : baseChars[tgt.idx];
+                tgt.mat.map = makeTargetLabelTexture(ch, true, tgt.idx === 3);
+                tgt.mat.emissiveIntensity = 1.25;
+                tgt.mat.needsUpdate = true;
+
+                ytEls[tgt.idx].textContent = ch;
+                ytEls[tgt.idx].className = tgt.idx === 3 ? 'yr-tile cyan-lit' : 'yr-tile lit';
+
+                const gain = 350 * multiplier;
+                score += gain;
+                spawnBurst(tgt.x, tgt.y, 0.7, 12, ['#fff3b8', '#57f2ff'], 0.8, -5.0);
+
+                if (targets.every(x => x.lit)) {
+                  trigger2027Drop();
+                } else {
+                  sfxTarget(false);
+                  spawnWorldScore(tgt.x, tgt.y + 0.5, `+${gain}`, '#fff0b8');
+                }
+              } else {
+                score += 90 * multiplier;
+              }
+            }
+          }
+
+          const cdx = ball.x - 0;
+          const cdy = ball.y - 7.25;
+          const cDist = Math.hypot(cdx, cdy);
+          if (cDist < ball.r + 0.95) {
+            const nx = cdx / Math.max(0.001, cDist);
+            const ny = cdy / Math.max(0.001, cDist);
+            ball.x = nx * (ball.r + 0.95);
+            ball.y = 7.25 + ny * (ball.r + 0.95);
+            ball.vx = nx * 11.2;
+            ball.vy = ny * 11.2;
+            const gain = 450 * multiplier;
+            score += gain;
+            hitStop = 0.032;
+            camShake = 0.24;
+            sfxBumper(4);
+            launchSkylineFirework();
+            spawnBurst(0, 7.25, 0.9, 14, ['#57f2ff', '#fff2b8'], 0.9, -4.5);
+            spawnWorldScore(0, 7.9, `CROWN +${gain}!`, '#57f2ff');
+          }
+
+          const spd = Math.hypot(ball.vx, ball.vy);
+          if (spd > 23.5) {
+            ball.vx = (ball.vx / spd) * 23.5;
+            ball.vy = (ball.vy / spd) * 23.5;
+          }
+
+          if (ball.y < -HALF_H + 0.15) {
+            if (!ball.flipperTouched) multiplier = Math.max(1, multiplier - 1);
+            ball.rewindT = 0.36;
+            sfxSteamRewind();
+          }
+
+          ball.mesh.position.set(ball.x, ball.y, 0.38);
+          ball.mesh.rotation.x += ball.vy * subDt * 0.6;
+          ball.mesh.rotation.y += ball.vx * subDt * 0.6;
+        }
+      }
+
+      for (const ball of balls) {
+        for (let i = ball.trail.length - 1; i > 0; i--) {
+          ball.trail[i].position.lerp(ball.trail[i - 1].position, 0.55);
+        }
+        if (ball.trail[0]) {
+          ball.trail[0].position.set(ball.x, ball.y, 0.32);
+        }
+      }
+    }
+
+    function onResize() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      const aspectFactor = Math.max(0, (0.56 - camera.aspect) * 12.0);
+      camera.baseZ = 21.2 + aspectFactor;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      composer.setSize(w, h);
+    }
+    window.addEventListener('resize', onResize);
+    onResize();
+
+    let paused = false;
+    document.addEventListener('visibilitychange', () => {
+      paused = document.hidden;
+      if (audioCtx) {
+        if (paused && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
+        else if (!paused && !muted && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      }
+    });
+
+    startNewMatch();
+
+    let lastTime = performance.now();
+    let avgDt = 0.016;
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const rawDt = (now - lastTime) / 1000;
+      lastTime = now;
+      if (paused) return;
+      const dt = Math.min(rawDt, 0.05);
+
+      avgDt = avgDt * 0.92 + Math.min(rawDt, 0.1) * 0.08;
+      if (avgDt > 0.028 && useBloom) useBloom = false;
+
+      if (hitStop > 0) {
+        hitStop -= dt;
+        if (useBloom) composer.render(); else renderer.render(scene, camera);
+        return;
+      }
+
+      if (!matchOver) {
+        if (interacted) remainingSec -= dt;
+        if (interacted && remainingSec <= 10 && balls.length < 3) {
+          showCallout('FINAL 10s • 3-BALL COUNTDOWN FEVER!');
+          while (balls.length < 3) spawnBall(-2.8, 7.8, 3.1, -1.5);
+        }
+        if (remainingSec <= 0) {
+          remainingSec = 0;
+          syncHUD();
+          finishMatch();
+        } else {
+          stepPhysics(dt, now);
+          syncHUD();
+        }
+      }
+
+      for (const g of gears) g.group.rotation.z += g.speed * dt;
+      crownBallGroup.rotation.y += dt * 1.3;
+      crownHalo.rotation.x = Math.sin(now * 0.0025) * 0.55;
+      crownHalo.rotation.y += dt * 1.8;
+
+      for (const bmp of bumpers) {
+        if (bmp.pulse > 0) {
+          bmp.pulse = Math.max(0, bmp.pulse - dt * 5.0);
+          const sc = 1 + bmp.pulse * 0.24;
+          bmp.grp.scale.set(sc, sc, sc);
+          bmp.capMat.emissiveIntensity = 0.85 + bmp.pulse * 1.4;
+        }
+      }
+
+      fireworkCooldown -= dt;
+      if (fireworkCooldown <= 0 && (towerFloor >= 2 || remainingSec < 15)) {
+        launchSkylineFirework();
+        fireworkCooldown = towerFloor >= 3 ? 0.9 : 1.8;
+      }
+
+      for (let i = worldPopups.length - 1; i >= 0; i--) {
+        const wp = worldPopups[i];
+        wp.life -= dt;
+        wp.sp.position.y += dt * 1.9;
+        wp.sp.material.opacity = Math.max(0, wp.life / 0.82);
+        if (wp.life <= 0) { boardGroup.remove(wp.sp); wp.tex.dispose(); worldPopups.splice(i, 1); }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life += dt;
+        if (p.life >= p.maxLife) {
+          scene.remove(p.sp);
+          p.sp.material.dispose();
+          particles.splice(i, 1);
+          continue;
+        }
+        p.vy += p.gravity * dt;
+        p.sp.position.x += p.vx * dt;
+        p.sp.position.y += p.vy * dt;
+        p.sp.position.z += p.vz * dt;
+        p.sp.material.opacity = 1 - (p.life / p.maxLife);
+      }
+
+      if (calloutTimer > 0) {
+        calloutTimer -= dt;
+        if (calloutTimer <= 0) calloutEl.classList.remove('show');
+      }
+
+      if (balls.length > 0) {
+        let focusY = balls[0].y;
+        for (const b of balls) focusY = Math.min(focusY, b.y);
+        const targetCamY = -10.8 + THREE.MathUtils.clamp(focusY * 0.22, -1.2, 2.2);
+        const targetLookY = -0.9 + THREE.MathUtils.clamp(focusY * 0.28, -1.6, 2.6);
+        const multiZoom = balls.length > 1 ? 1.4 : 0;
+        camera.position.x = camShake > 0.01 ? (Math.random() - 0.5) * camShake : 0;
+        camera.position.y += (targetCamY - camera.position.y) * Math.min(1, dt * 5.0);
+        camera.position.z += ((camera.baseZ || 22) + multiZoom - camera.position.z) * Math.min(1, dt * 4.0);
+        if (camShake > 0.01) camShake *= Math.pow(0.015, dt);
+        camera.lookAt(0, targetLookY, 0);
+      }
+
+      if (useBloom) {
+        composer.render();
+      } else {
+        renderer.render(scene, camera);
+      }
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
